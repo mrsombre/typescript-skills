@@ -35,7 +35,7 @@ Root devDependency only. Biome handles both formatting and linting — no Pretti
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!**/.idea", "!**/.vscode", "!**/tmp", "!**/.claude"]
+    "includes": ["**/*.ts", "**/*.tsx"]
   },
   "formatter": {
     "enabled": true,

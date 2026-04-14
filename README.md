@@ -25,6 +25,9 @@ pnpx skills add https://github.com/mrsombre/typescript-skills.git --skill typesc
 ## Related Skills
 
 ```shell
+# TypeScript advanced types — generics, conditional types, mapped types, template literals, utility types
+pnpx skills add https://github.com/wshobson/agents --skill typescript-advanced-types -y -a claude-code codex gemini-cli github-copilot
+
 # Frontend design patterns and UI best practices
 pnpx skills add https://github.com/anthropics/skills --skill frontend-design -y -a claude-code codex gemini-cli github-copilot
 
