@@ -88,7 +88,6 @@ allowBuilds:
 
 ### CI / Non-interactive
 
-- `pnpm install --dangerously-allow-all-builds` — bypass all checks in CI
 - `strictDepBuilds: true` — make unreviewed builds a hard error (recommended for CI)
 - Manually maintain `allowBuilds` in `pnpm-workspace.yaml` for deterministic CI builds
 
