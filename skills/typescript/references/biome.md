@@ -20,7 +20,7 @@ Root devDependency only. Biome handles both formatting and linting — no Pretti
 }
 ```
 
-> After installing, use the local schema from `node_modules` so the config stays in sync with the installed binary — no network dependency, always matches:
+> After installing, use the local schema from `node_modules` so the config stays in sync with the installed binary — no network dependency, always matches the installed version:
 
 ## Config
 
@@ -28,14 +28,11 @@ Root devDependency only. Biome handles both formatting and linting — no Pretti
 
 ```json
 {
-  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "$schema": "node_modules/@biomejs/biome/configuration_schema.json",
   "vcs": {
     "enabled": true,
     "clientKind": "git",
     "useIgnoreFile": true
-  },
-  "files": {
-    "includes": ["**/*.ts", "**/*.tsx"]
   },
   "formatter": {
     "enabled": true,
@@ -65,19 +62,27 @@ Root devDependency only. Biome handles both formatting and linting — no Pretti
   "assist": {
     "enabled": true,
     "actions": {
-      "source": { "organizeImports": "on" }
+      "source": {
+        "organizeImports": "on"
+      }
+    }
+  },
+  "css": {
+    "parser": {
+      "tailwindDirectives": true
     }
   }
 }
 ```
 
 Key options:
-- `vcs.useIgnoreFile: true` — respects `.gitignore` automatically; `node_modules`, `dist`, `coverage` are already gitignored in most projects so no need to list them in `files.includes`
-- `files.includes` — only list dirs that are NOT in `.gitignore` but should still be excluded (e.g. IDE dirs, tool dirs)
+- `$schema` — points to `node_modules` so the schema stays current with the installed Biome version
+- `vcs.useIgnoreFile: true` — respects `.gitignore`; do not duplicate gitignored paths such as `tmp`, `node_modules`, `dist`, or `coverage` in Biome excludes
+- `files.includes` — omit it for the default compact config; if a project needs it, list only file types the project actually uses
 - `lineWidth: 256` — wide lines, avoids unnecessary wrapping
 - `javascript.formatter` — single quotes, no semicolons, no trailing commas
 - `assist.organizeImports: "on"` — auto-sort imports on `biome check --write`
-- CSS linting/formatting can be disabled if Tailwind is used: `"css": { "formatter": { "enabled": false }, "linter": { "enabled": false } }`
+- `css.parser.tailwindDirectives: true` — parses Tailwind directives without disabling CSS support
 
 ## pnpm-workspace.yaml
 

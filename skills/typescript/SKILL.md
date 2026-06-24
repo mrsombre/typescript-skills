@@ -78,7 +78,7 @@ Full reference: `references/tsconfig.md`
 Quick checks:
 - [ ] `@biomejs/biome` in root `devDependencies`
 - [ ] `pnpm-workspace.yaml` has `allowBuilds: '@biomejs/biome': true` (required with `strictDepBuilds: true`)
-- [ ] `biome.json` exists at project root with `$schema` pointing to local `./node_modules/@biomejs/biome/configuration_schema.json`
+- [ ] `biome.json` exists at project root with `$schema` pointing to local `node_modules/@biomejs/biome/configuration_schema.json`
 - [ ] `vcs.enabled: true` and `vcs.useIgnoreFile: true` set (respects `.gitignore`)
 - [ ] `formatter.lineWidth: 256` and `indentStyle: space`, `indentWidth: 2`
 - [ ] `javascript.formatter` configured: `semicolons: asNeeded`, `quoteStyle: single`, `trailingCommas: none`
