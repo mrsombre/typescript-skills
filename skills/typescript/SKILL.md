@@ -67,8 +67,9 @@ Quick checks:
 - [ ] `target` and `module` appropriate for runtime (e.g. `ES2022`)
 - [ ] Monorepo: each package has `tsconfig.json` extending base via `"extends"`
 - [ ] Monorepo: root `tsconfig.json` uses `references` to all packages
-- [ ] `type-check` script exists in `package.json`: `tsc --noEmit`
-- [ ] Monorepo root type-check script: `pnpm run -r --parallel --no-bail type-check`
+- [ ] Each TypeScript workspace declares `type-check` in its `package.json`: `tsc --noEmit`
+- [ ] Root `package.json` declares `type-check`: `pnpm run -r --parallel --if-present --no-bail type-check`
+- [ ] Specific workspace type-checking is run from the root with `pnpm run --filter <name> type-check`
 
 Full reference: `references/tsconfig.md`
 
@@ -83,11 +84,10 @@ Quick checks:
 - [ ] `javascript.formatter` configured: `semicolons: asNeeded`, `quoteStyle: single`, `trailingCommas: none`
 - [ ] `linter.rules.recommended: true` enabled
 - [ ] `assist.actions.source.organizeImports: "on"` set
-- [ ] `format` script: `pnpm exec biome format --write .`
-- [ ] `lint` script: `pnpm exec biome lint src`
-- [ ] `check` script: `pnpm exec biome check --write .` (format + lint + import sort combined)
+- [ ] Each workspace intended for Biome declares `check` in its `package.json`: `biome check --write .`
+- [ ] Root `package.json` declares `check`: `pnpm run -r --parallel --if-present --no-bail check`
 - [ ] Monorepo: single root `biome.json`, no per-package configs
-- [ ] Monorepo root lint orchestration uses `pnpm run --filter` or `pnpm run -r` with `--parallel --no-bail`
+- [ ] Specific workspace formatting/linting is run from the root with `pnpm run --filter <name> check`
 
 Full reference: `references/biome.md`
 

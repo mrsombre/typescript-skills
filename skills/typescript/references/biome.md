@@ -91,15 +91,14 @@ allowBuilds:
 
 ## Scripts
 
+Every project or workspace intended for Biome linting and formatting declares `check` in its `package.json`. Package scripts can call the Biome binary directly because pnpm adds local and workspace-root bins to the script path.
+
 ```json
-"format": "pnpm exec biome format --write .",
-"lint": "pnpm exec biome lint src",
-"check": "pnpm exec biome check --write ."
+"check": "biome check --write ."
 ```
 
-- `format --write` — format only, write in place
-- `lint src` — lint only, targets `src/` directory
-- `check --write` — format + lint + organize imports in one pass (preferred for CI or pre-commit)
+- `check --write` — format + lint + organize imports in one pass
+- Optional helpers can still exist for targeted local workflows, but `check` is the command agents and root orchestration should rely on.
 
 For CI (no writes, fail on issues):
 
@@ -117,17 +116,22 @@ Install Biome once at root — all packages use the root `biome.json` via hoisti
 }
 ```
 
-Per-package scripts call `pnpm exec biome` — the binary is resolved from root `node_modules`:
+Every workspace intended for Biome linting and formatting declares a local `check` script:
 
 ```json
-"lint": "pnpm exec biome lint src"
+"check": "biome check --write ."
 ```
 
-Root orchestration:
+Format and lint one workspace by running the filtered command from the root:
+
+```bash
+pnpm run --filter backend check
+```
+
+The root `package.json` uses `check` as the aggregate command. It runs every declared workspace `check` script in parallel and keeps going so all issues are surfaced in one pass:
 
 ```json
-"lint": "pnpm run --filter backend --filter frontend --filter shared --parallel --no-bail lint",
-"format": "pnpm exec biome format --write ."
+"check": "pnpm run -r --parallel --if-present --no-bail check"
 ```
 
 No per-package `biome.json` needed — root config applies everywhere. To override rules for specific paths, use the `overrides` field in root `biome.json`.

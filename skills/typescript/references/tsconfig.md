@@ -2,6 +2,7 @@
 
 - [Baseline Config](#baseline-config)
 - [Context Knobs](#context-knobs) — Node, Frontend, Tests, JSX, aliases
+- [Scripts](#scripts)
 - [Monorepo Structure](#monorepo-structure)
 - [App / Library (Flat)](#app--library-flat)
 
@@ -41,6 +42,26 @@
 - JSX: set `"jsx": "react-jsx"` only when TSX files exist
 - App alias: `"baseUrl": "."`, `"paths": { "@/*": ["./src/*"] }`
 - Shared libraries: avoid app aliases; use package imports
+
+## Scripts
+
+Every TypeScript project or workspace declares `type-check` in its `package.json`:
+
+```json
+"type-check": "tsc --noEmit"
+```
+
+In a monorepo, run one workspace type-check from the root by filtering to that package name:
+
+```bash
+pnpm run --filter backend type-check
+```
+
+The root `package.json` uses `type-check` as the aggregate command. It runs every declared workspace `type-check` script in parallel and keeps going so all type errors are surfaced in one pass:
+
+```json
+"type-check": "pnpm run -r --parallel --if-present --no-bail type-check"
+```
 
 ## Monorepo Structure
 
