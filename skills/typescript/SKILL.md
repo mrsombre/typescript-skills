@@ -1,11 +1,11 @@
 ---
 name: typescript
-description: Configure tsconfig.json, Biome (linting + formatting), EditorConfig, pnpm, and agent hooks for TypeScript projects. Use when scaffolding new projects, auditing existing configs, setting up linting/formatting, managing pnpm dependencies/workspaces/build-approvals, updating dependencies, or adding post-edit hooks.
+description: Configure tsconfig.json, Biome (linting + formatting), Vitest, EditorConfig, pnpm, and agent hooks for TypeScript projects. Use when scaffolding new projects, auditing existing configs, setting up linting/formatting/testing, managing pnpm dependencies/workspaces/build-approvals, updating dependencies, or adding post-edit hooks.
 ---
 
 # TypeScript
 
-Configure TypeScript toolchain — compiler, linting, formatting — for new or existing projects.
+Configure TypeScript toolchain — compiler, linting, formatting, testing — for new or existing projects.
 
 ## Project Types
 
@@ -91,6 +91,18 @@ Quick checks:
 
 Full reference: `references/biome.md`
 
+### Testing
+
+Quick checks:
+- [ ] `vitest` and `@vitest/coverage-v8` in root `devDependencies` only — never in workspace packages
+- [ ] `.depcheckrc` ignores `vitest` and `@vitest/coverage-v8`
+- [ ] `vitest.config.js` used for test config — never `.ts`, `.mjs`, `.cjs`
+- [ ] Each workspace with tests declares `test` in its `package.json`: `vitest`
+- [ ] Root `package.json` declares `test`: `pnpm run -r --parallel --if-present --no-bail test`
+- [ ] Specific workspace tests are run from the root with `pnpm run --filter <name> test`
+
+Full reference: `references/testing.md`
+
 ### EditorConfig
 
 Quick checks:
@@ -117,6 +129,7 @@ Full reference: `references/agent-hooks.md`
 Steps:
 - [ ] Run `pnpm install` if `node_modules` missing
 - [ ] Run `pnpm run type-check` — must pass
+- [ ] Run `pnpm run test` if tests are configured — must pass
 - [ ] Run `pnpm exec biome check .` — must pass (covers format + lint; no auto-write)
 - [ ] If agent hooks are configured, run one fail and one pass simulation to confirm gating
 - [ ] Fix any errors before completing
