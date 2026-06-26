@@ -159,6 +159,7 @@ Remove any unused dependencies found. If depcheck false-positives on packages th
 
 ```yaml
 ignores:
+  - "vitest"
   - "@vitest/coverage-v8"
 ```
 

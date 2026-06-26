@@ -1,11 +1,11 @@
 ---
 name: typescript
-description: Configure tsconfig.json, Biome (linting + formatting), EditorConfig, pnpm, and agent hooks for TypeScript projects. Use when scaffolding new projects, auditing existing configs, setting up linting/formatting, managing pnpm dependencies/workspaces/build-approvals, updating dependencies, or adding post-edit hooks.
+description: Configure tsconfig.json, Biome (linting + formatting), Vitest, EditorConfig, pnpm, and agent hooks for TypeScript projects. Use when scaffolding new projects, auditing existing configs, setting up linting/formatting/testing, managing pnpm dependencies/workspaces/build-approvals, updating dependencies, or adding post-edit hooks.
 ---
 
 # TypeScript
 
-Configure TypeScript toolchain — compiler, linting, formatting — for new or existing projects.
+Configure TypeScript toolchain — compiler, linting, formatting, testing — for new or existing projects.
 
 ## Project Types
 
@@ -67,8 +67,9 @@ Quick checks:
 - [ ] `target` and `module` appropriate for runtime (e.g. `ES2022`)
 - [ ] Monorepo: each package has `tsconfig.json` extending base via `"extends"`
 - [ ] Monorepo: root `tsconfig.json` uses `references` to all packages
-- [ ] `type-check` script exists in `package.json`: `tsc --noEmit`
-- [ ] Monorepo root type-check script: `pnpm run -r --parallel --no-bail type-check`
+- [ ] Each TypeScript workspace declares `type-check` in its `package.json`: `tsc --noEmit`
+- [ ] Root `package.json` declares `type-check`: `pnpm run -r --parallel --if-present --no-bail type-check`
+- [ ] Specific workspace type-checking is run from the root with `pnpm run --filter <name> type-check`
 
 Full reference: `references/tsconfig.md`
 
@@ -77,19 +78,30 @@ Full reference: `references/tsconfig.md`
 Quick checks:
 - [ ] `@biomejs/biome` in root `devDependencies`
 - [ ] `pnpm-workspace.yaml` has `allowBuilds: '@biomejs/biome': true` (required with `strictDepBuilds: true`)
-- [ ] `biome.json` exists at project root with `$schema` pointing to local `./node_modules/@biomejs/biome/configuration_schema.json`
+- [ ] `biome.json` exists at project root with `$schema` pointing to local `node_modules/@biomejs/biome/configuration_schema.json`
 - [ ] `vcs.enabled: true` and `vcs.useIgnoreFile: true` set (respects `.gitignore`)
 - [ ] `formatter.lineWidth: 256` and `indentStyle: space`, `indentWidth: 2`
 - [ ] `javascript.formatter` configured: `semicolons: asNeeded`, `quoteStyle: single`, `trailingCommas: none`
 - [ ] `linter.rules.recommended: true` enabled
 - [ ] `assist.actions.source.organizeImports: "on"` set
-- [ ] `format` script: `pnpm exec biome format --write .`
-- [ ] `lint` script: `pnpm exec biome lint src`
-- [ ] `check` script: `pnpm exec biome check --write .` (format + lint + import sort combined)
+- [ ] Each workspace intended for Biome declares `check` in its `package.json`: `biome check --write .`
+- [ ] Root `package.json` declares `check`: `pnpm run -r --parallel --if-present --no-bail check`
 - [ ] Monorepo: single root `biome.json`, no per-package configs
-- [ ] Monorepo root lint orchestration uses `pnpm run --filter` or `pnpm run -r` with `--parallel --no-bail`
+- [ ] Specific workspace formatting/linting is run from the root with `pnpm run --filter <name> check`
 
 Full reference: `references/biome.md`
+
+### Testing
+
+Quick checks:
+- [ ] `vitest` and `@vitest/coverage-v8` in root `devDependencies` only — never in workspace packages
+- [ ] `.depcheckrc` ignores `vitest` and `@vitest/coverage-v8`
+- [ ] `vitest.config.js` used for test config — never `.ts`, `.mjs`, `.cjs`
+- [ ] Each workspace with tests declares `test` in its `package.json`: `vitest`
+- [ ] Root `package.json` declares `test`: `pnpm run -r --parallel --if-present --no-bail test`
+- [ ] Specific workspace tests are run from the root with `pnpm run --filter <name> test`
+
+Full reference: `references/testing.md`
 
 ### EditorConfig
 
@@ -117,6 +129,7 @@ Full reference: `references/agent-hooks.md`
 Steps:
 - [ ] Run `pnpm install` if `node_modules` missing
 - [ ] Run `pnpm run type-check` — must pass
+- [ ] Run `pnpm run test` if tests are configured — must pass
 - [ ] Run `pnpm exec biome check .` — must pass (covers format + lint; no auto-write)
 - [ ] If agent hooks are configured, run one fail and one pass simulation to confirm gating
 - [ ] Fix any errors before completing

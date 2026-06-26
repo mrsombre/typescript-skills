@@ -1,12 +1,12 @@
 # TypeScript Skills
 
-A collection of modular skills that extend AI coding agents with TypeScript toolchain knowledge — tsconfig.json, Biome (linting + formatting), pnpm, EditorConfig, and agent hooks.
+A collection of modular skills that extend AI coding agents with TypeScript toolchain knowledge — tsconfig.json, Biome (linting + formatting), Vitest, pnpm, EditorConfig, and agent hooks.
 
 ## Available Skills
 
 | Skill | Description |
 |-------|-------------|
-| `typescript` | TypeScript toolchain — tsconfig.json, Biome (linting + formatting), EditorConfig, pnpm, and agent hooks. Includes strict mode, module resolution, project references, and PostToolUse hooks for Claude Code and GitHub Copilot. |
+| `typescript` | TypeScript toolchain — tsconfig.json, Biome (linting + formatting), Vitest, EditorConfig, pnpm, and agent hooks. Includes strict mode, module resolution, project references, workspace test orchestration, and PostToolUse hooks for Claude Code and GitHub Copilot. |
 
 ## Installation
 
