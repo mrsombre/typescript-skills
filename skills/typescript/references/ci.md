@@ -82,4 +82,7 @@ For Dependabot:
 - Track `npm` at the root and workspace package directories that declare dependencies.
 - Track Docker images when the project ships a container.
 - Group routine updates to reduce PR noise.
+- Use cooldowns: 7 days by default, 30 days for semver-major updates.
 - Delay major updates or handle them separately.
+
+Canonical package version management workflow: `references/package-versions.md`.

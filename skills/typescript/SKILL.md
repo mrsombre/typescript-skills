@@ -1,11 +1,11 @@
 ---
 name: typescript
-description: Configure modern TypeScript project structure, tsconfig.json, runtime targets, pnpm, Biome, Vitest, build outputs, CI, EditorConfig, and agent hooks. Use when scaffolding or auditing TypeScript apps, packages, CLIs, GitHub Actions, Node/Bun/browser/serverless projects, workspaces, dependency updates, linting/formatting/testing, scripts, builds, or post-edit hooks.
+description: Configure modern TypeScript project structure, tsconfig.json, runtime targets, pnpm, package version management, Biome, Vitest, build outputs, CI, EditorConfig, and agent hooks. Use when scaffolding or auditing TypeScript apps, packages, CLIs, GitHub Actions, Node/Bun/browser/serverless projects, workspaces, dependency updates, linting/formatting/testing, scripts, builds, or post-edit hooks.
 ---
 
 # TypeScript
 
-Configure modern TypeScript projects: structure, compiler, runtimes, package manager, linting, formatting, testing, builds, CI, and validation.
+Configure modern TypeScript projects: structure, compiler, runtimes, package manager, package versions, linting, formatting, testing, builds, CI, and validation.
 
 ## Project Shapes
 
@@ -15,7 +15,7 @@ Configure modern TypeScript projects: structure, compiler, runtimes, package man
 | **Single app/action/CLI** | `src/` in root | Self-contained configs | No workspace `packages` |
 | **Library/package** | `src/` in root or `packages/<name>` | Self-contained or extends root base | package exports/types |
 
-> `pnpm-workspace.yaml` may exist in any project shape for `allowBuilds` config (pnpm v11+). Check for `packages` field to detect a workspace.
+> `pnpm-workspace.yaml` may exist in any project shape for pnpm v11+ settings such as `allowBuilds` and `minimumReleaseAge`. Check for `packages` field to detect a workspace.
 
 ## Rules
 
@@ -24,6 +24,7 @@ Configure modern TypeScript projects: structure, compiler, runtimes, package man
 - ALWAYS use `.js` extension for config files (e.g. `vite.config.js`, `vitest.config.js`) — never `.ts`, `.mjs`, `.cjs`
 - Keep runtime-specific details in adapters: Node, Bun, browser, GitHub Action, serverless, or framework settings should not leak into reusable packages
 - Prefer explicit `.ts` relative import extensions when TypeScript source is consumed directly by a runtime or bundler
+- Protect dependency updates with pnpm `minimumReleaseAge: 10080`, `strictDepBuilds`, and Dependabot cooldowns
 
 ## Workflow
 
@@ -54,11 +55,24 @@ For each section:
 Quick checks:
 - [ ] `pnpm` >= 11 — `"pnpm": ">=11"` in root `package.json` `engines`
 - [ ] `pnpm-workspace.yaml` exists — `strictDepBuilds: true` set
+- [ ] `pnpm-workspace.yaml` sets `minimumReleaseAge: 10080`
 - [ ] `allowBuilds` used (not `onlyBuiltDependencies`/`ignoredBuiltDependencies`)
 - [ ] No glob patterns in `pnpm-workspace.yaml` packages — explicit paths only
 - [ ] Workspace: `packages` field lists all workspace packages explicitly
 
 Full reference: `references/pnpm.md`
+
+### Package Versions
+
+Quick checks:
+- [ ] `pnpm-workspace.yaml` sets 7-day supply-chain delay: `minimumReleaseAge: 10080`
+- [ ] Any `minimumReleaseAgeExclude` entries are exact, narrow package entries
+- [ ] Root `package.json` has `clean` script for dependency/build artifact resets
+- [ ] Clean dependency reinstall uses `pnpm clean` then `pnpm install`
+- [ ] `.github/dependabot.yml` tracks npm updates with monthly schedule, 7-day default cooldown, 30-day major cooldown, all dependency types, grouped updates, and `TECH Dependabot [js] ` commit prefix
+- [ ] Major dependency updates are reviewed separately from compatible minor/patch updates
+
+Full reference: `references/package-versions.md`
 
 ### Project Shape
 

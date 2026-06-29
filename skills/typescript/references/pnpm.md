@@ -5,6 +5,7 @@
 - pnpm >= 11 — ALWAYS add `"pnpm": ">=11"` to root `package.json` `engines`
 - ALWAYS use `allowBuilds` (not legacy `onlyBuiltDependencies`/`ignoredBuiltDependencies`)
 - ALWAYS set `strictDepBuilds: true` in `pnpm-workspace.yaml`
+- ALWAYS set `minimumReleaseAge: 10080` in `pnpm-workspace.yaml`
 - NEVER use glob patterns in `pnpm-workspace.yaml` — list each package explicitly
 - pnpm is the repository package manager even when a runtime command uses Node, Bun, a browser bundler, or a serverless platform
 
@@ -36,6 +37,11 @@ packages:
   - packages/shared
 
 strictDepBuilds: true
+
+# Supply-chain delay: refuse versions younger than 7 days (minutes: 7 * 24 * 60),
+# mitigating compromised-release attacks. Note: pnpm v11 also re-verifies existing
+# lockfile entries, so installs fail until currently-locked deps age past the cutoff.
+minimumReleaseAge: 10080
 
 allowBuilds:
   '@biomejs/biome': true
@@ -108,6 +114,8 @@ minimumReleaseAgeExclude:
 
 Use exact package entries. Do not add broad patterns.
 
+Full dependency version management workflow: `references/package-versions.md`.
+
 ## Runtime vs Package Manager
 
 The runtime command and package manager are separate choices.
@@ -129,90 +137,4 @@ This is still a pnpm-managed TypeScript project. Keep the lockfile, workspace or
 
 ## Update Dependencies
 
-Update all compatible (non-major) dependency versions, install, verify, and report major upgrades.
-
-### Discover packages
-
-```bash
-find . ./apps ./packages -maxdepth 2 -name 'package.json' -not -path '*/node_modules/*'
-```
-
-Note the list — needed for sort-package-json later.
-
-### Check outdated
-
-```bash
-pnpm outdated --compatible          # single package
-pnpm outdated -r --compatible       # all workspace packages
-```
-
-Lists dependencies with compatible (semver-safe) updates. Capture the full output — the "Latest" column has target versions.
-
-Nothing outdated → inform user and stop.
-
-### Bump version ranges
-
-Use `npm-check-updates` to update `package.json` ranges automatically:
-
-```bash
-pnpx npm-check-updates -u                 # bump all to latest (including major)
-pnpx npm-check-updates -u --target minor  # bump minor + patch only
-pnpx npm-check-updates -u --target patch  # bump patch only
-```
-
-Preferred approach: `--target minor` for safe updates, review major bumps separately.
-
-Alternatively, edit `package.json` files manually:
-
-- Update range to include the **Latest** version from the table
-- **Do NOT bump major versions** — minor/patch only (e.g. `^1.2.3` → `^1.4.0`, not `^2.0.0`)
-- Preserve existing range style (`^`, `~`, exact)
-- Update in all workspace packages where the dependency appears
-
-### Install and verify
-
-```bash
-pnpm i
-```
-
-Then build:
-
-```bash
-pnpm bundle
-```
-
-### Fix errors
-
-If `pnpm bundle` fails, read errors, fix, and re-run until build succeeds. Common fixes: updated API usage, type changes, peer dependency mismatches.
-
-### Check unused dependencies
-
-```bash
-pnpx depcheck
-```
-
-Remove any unused dependencies found. If depcheck false-positives on packages that are actually needed, add them to `.depcheckrc`:
-
-```yaml
-ignores:
-  - "vitest"
-  - "@vitest/coverage-v8"
-```
-
-### Sort package.json files
-
-Run for each `package.json` discovered earlier:
-
-```bash
-pnpx sort-package-json <path/to/package.json>
-```
-
-Run individually per package — do NOT glob.
-
-### Report major updates
-
-```bash
-pnpm outdated -r
-```
-
-Compare against earlier outdated output. List dependencies with available **major** upgrades that were skipped. Present as summary table for user to decide on separately.
+Use `references/package-versions.md` for dependency update, clean install, release-age, and Dependabot workflows.
