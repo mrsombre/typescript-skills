@@ -6,10 +6,11 @@
 - ALWAYS use `allowBuilds` (not legacy `onlyBuiltDependencies`/`ignoredBuiltDependencies`)
 - ALWAYS set `strictDepBuilds: true` in `pnpm-workspace.yaml`
 - NEVER use glob patterns in `pnpm-workspace.yaml` — list each package explicitly
+- pnpm is the repository package manager even when a runtime command uses Node, Bun, a browser bundler, or a serverless platform
 
 ## Workspaces
 
-Monorepo workspace configuration via `pnpm-workspace.yaml`.
+Workspace configuration via `pnpm-workspace.yaml`.
 
 ### Structure
 
@@ -37,11 +38,15 @@ packages:
 strictDepBuilds: true
 
 allowBuilds:
+  '@biomejs/biome': true
+  '@swc/core': true
   esbuild: true
   sharp: true
 ```
 
 Each package listed explicitly — no wildcards. Add more entries as packages are created.
+
+Only allow packages that are actually in the dependency graph. Common build-script packages include `@biomejs/biome`, `@swc/core`, `esbuild`, `sharp`, `unrs-resolver`, and `better-sqlite3`, but the allowlist is project-specific.
 
 ### packages/shared
 
@@ -90,6 +95,37 @@ allowBuilds:
 
 - `strictDepBuilds: true` — make unreviewed builds a hard error (recommended for CI)
 - Manually maintain `allowBuilds` in `pnpm-workspace.yaml` for deterministic CI builds
+
+### Fast-moving packages
+
+When a package needs to bypass release-age policy because it is tightly coupled to a hosted runtime, add a targeted `minimumReleaseAgeExclude` entry instead of weakening the whole workspace:
+
+```yaml
+minimumReleaseAgeExclude:
+  - runtime-adapter@1.2.3
+  - platform-types@4.5.6
+```
+
+Use exact package entries. Do not add broad patterns.
+
+## Runtime vs Package Manager
+
+The runtime command and package manager are separate choices.
+
+Examples:
+
+```json
+{
+  "scripts": {
+    "start": "bun run index.ts",
+    "dev": "bun run --hot index.ts",
+    "type-check": "pnpm exec tsc --noEmit",
+    "test": "pnpm exec vitest run"
+  }
+}
+```
+
+This is still a pnpm-managed TypeScript project. Keep the lockfile, workspace orchestration, dependency updates, and toolchain commands on pnpm unless the user explicitly chooses another package manager.
 
 ## Update Dependencies
 

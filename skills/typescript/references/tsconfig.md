@@ -1,12 +1,15 @@
 # tsconfig.json Reference
 
 - [Baseline Config](#baseline-config)
-- [Context Knobs](#context-knobs) — Node, Frontend, Tests, JSX, aliases
+- [Runtime Knobs](#runtime-knobs)
 - [Scripts](#scripts)
-- [Monorepo Structure](#monorepo-structure)
-- [App / Library (Flat)](#app--library-flat)
+- [Build Configs](#build-configs)
+- [Workspace Structure](#workspace-structure)
+- [Single Package](#single-package)
 
 ## Baseline Config
+
+Use this as the shared base for modern TypeScript projects. It is runtime-neutral and does not include DOM, Node, Bun, or framework-specific globals.
 
 ```jsonc
 {
@@ -18,6 +21,7 @@
     "isolatedModules": true,
     "verbatimModuleSyntax": true,
     "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "noImplicitOverride": true,
@@ -34,38 +38,26 @@
 }
 ```
 
-## Context Knobs
+Key choices:
 
-- Node backend: `"target": "ES2022"`, `"lib": ["ES2022"]`, `"types": ["node"]`
-- Frontend: `"target": "ES2022"`, `"lib": ["ES2022", "DOM", "DOM.Iterable"]`, `"types": ["vite/client"]`
-- Tests: add `"vitest/globals"` to `types`
-- JSX: set `"jsx": "react-jsx"` only when TSX files exist
-- Path aliases: avoid by default — use relative imports. Frontend + shadcn/ui is the only exception (`"paths": { "@/*": ["./src/*"] }`, no `baseUrl`). See `references/aliases.md`
+- `moduleResolution: "bundler"` matches modern bundlers and direct TypeScript source imports.
+- `allowImportingTsExtensions: true` allows explicit `.ts` import specifiers in source.
+- `erasableSyntaxOnly: true` keeps code compatible with runtimes that strip types instead of compiling TypeScript-only runtime syntax.
+- `noEmit: true` keeps normal validation separate from build output generation.
 
-## Scripts
+## Runtime Knobs
 
-Every TypeScript project or workspace declares `type-check` in its `package.json`:
+Each app/package adds only the runtime globals it actually needs.
 
-```json
-"type-check": "tsc --noEmit"
-```
+| Runtime surface | `target` | `lib` | `types` |
+|-----------------|----------|-------|---------|
+| Node 24 service/script/action | `ES2022` | `["ES2022"]` | `["node"]` |
+| Bun service/script | `ES2022` | `["ES2022"]` | `["bun"]` |
+| Browser app | `ES2022` | `["ES2022", "DOM", "DOM.Iterable"]` | tool/framework types, e.g. `["vite/client"]` |
+| Tests | same as tested code | same as tested code | add `vitest/globals` only when globals are enabled |
+| Internal library/package | `ES2022` | smallest valid set | none unless required |
 
-In a monorepo, run one workspace type-check from the root by filtering to that package name:
-
-```bash
-pnpm run --filter backend type-check
-```
-
-The root `package.json` uses `type-check` as the aggregate command. It runs every declared workspace `type-check` script in parallel and keeps going so all type errors are surfaced in one pass:
-
-```json
-"type-check": "pnpm run -r --parallel --if-present --no-bail type-check"
-```
-
-## Monorepo Structure
-
-- Root `tsconfig.base.json`: baseline compiler options only
-- Package `tsconfig.json`: extend base and set `target`, `lib`, `types`, `include`, `exclude`
+Node/Bun/backend example:
 
 ```jsonc
 {
@@ -75,19 +67,120 @@ The root `package.json` uses `type-check` as the aggregate command. It runs ever
     "lib": ["ES2022"],
     "types": ["node", "vitest/globals"]
   },
-  "include": ["src"],
-  "exclude": ["node_modules"]
+  "include": ["src", "bin"],
+  "exclude": ["node_modules", "dist", "coverage"]
 }
 ```
 
-## App / Library (Flat)
+Browser example:
 
-Use one self-contained `tsconfig.json` with baseline options plus context knobs.
+```jsonc
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "jsx": "react-jsx",
+    "types": ["vite/client", "vitest/globals"]
+  },
+  "include": ["src"],
+  "exclude": ["node_modules", "dist"]
+}
+```
+
+Path aliases are avoided by default. See `references/aliases.md` for the frontend + shadcn/ui exception.
+
+## Scripts
+
+Every TypeScript project or workspace declares `type-check` in its `package.json`:
+
+```json
+"type-check": "tsc --noEmit"
+```
+
+Using `pnpm exec` is also fine when the project standardizes on explicit binary lookup:
+
+```json
+"type-check": "pnpm exec tsc --noEmit"
+```
+
+In a workspace, run one package type-check from the root by filtering to that package name:
+
+```bash
+pnpm run --filter backend type-check
+```
+
+The root `package.json` uses `type-check` as the aggregate command:
+
+```json
+"type-check": "pnpm run -r --parallel --if-present --no-bail type-check"
+```
+
+## Build Configs
+
+Keep the normal `tsconfig.json` on `noEmit: true`. Add a separate build config only when a runtime needs emitted JavaScript or declarations.
+
+```jsonc
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "allowImportingTsExtensions": false
+  },
+  "include": ["src"],
+  "exclude": ["src/**/*.test.ts"]
+}
+```
+
+Use this for build tools such as Rollup, declaration emit, or package publishing. See `references/build-output.md`.
+
+## Workspace Structure
+
+Root `tsconfig.base.json` contains the baseline compiler options only. Package `tsconfig.json` files extend it and set runtime knobs.
+
+Root `tsconfig.json` should reference workspace packages when project references are useful:
+
+```jsonc
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "files": [],
+  "references": [
+    { "path": "./apps/backend" },
+    { "path": "./apps/frontend" },
+    { "path": "./packages/common" }
+  ]
+}
+```
+
+For multi-entry packages, create focused child configs and reference them from the package root config:
+
+```jsonc
+{
+  "files": [],
+  "references": [
+    { "path": "./tsconfig.admin.json" },
+    { "path": "./tsconfig.public.json" }
+  ]
+}
+```
+
+## Single Package
+
+Use one self-contained `tsconfig.json` with baseline options plus runtime knobs:
 
 ```jsonc
 {
   "compilerOptions": {
-    // baseline options...
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noEmit": true,
     "target": "ES2022",
     "lib": ["ES2022"],
     "types": ["node", "vitest/globals"]

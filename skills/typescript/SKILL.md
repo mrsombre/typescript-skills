@@ -1,39 +1,41 @@
 ---
 name: typescript
-description: Configure tsconfig.json, Biome (linting + formatting), Vitest, EditorConfig, pnpm, and agent hooks for TypeScript projects. Use when scaffolding new projects, auditing existing configs, setting up linting/formatting/testing, managing pnpm dependencies/workspaces/build-approvals, updating dependencies, or adding post-edit hooks.
+description: Configure modern TypeScript project structure, tsconfig.json, runtime targets, pnpm, Biome, Vitest, build outputs, CI, EditorConfig, and agent hooks. Use when scaffolding or auditing TypeScript apps, packages, CLIs, GitHub Actions, Node/Bun/browser/serverless projects, workspaces, dependency updates, linting/formatting/testing, scripts, builds, or post-edit hooks.
 ---
 
 # TypeScript
 
-Configure TypeScript toolchain — compiler, linting, formatting, testing — for new or existing projects.
+Configure modern TypeScript projects: structure, compiler, runtimes, package manager, linting, formatting, testing, builds, CI, and validation.
 
-## Project Types
+## Project Shapes
 
-| Type | Structure | Config style | Detect |
-|------|-----------|-------------|--------|
-| **Monorepo** | `apps/` + `packages/` | `tsconfig.base.json` + per-package extends, root biome.json | `packages` field in `pnpm-workspace.yaml` |
-| **App** | Flat, `src/` in root | Self-contained, no base configs | Single app, no workspace `packages` |
-| **Library** | Flat, `src/` in root | Self-contained, no base configs | Library package, no workspace `packages` |
+| Shape | Structure | Config style | Detect |
+|-------|-----------|-------------|--------|
+| **Workspace** | `apps/` + `packages/` | `tsconfig.base.json` + per-package extends, root Biome config | `packages` field in `pnpm-workspace.yaml` |
+| **Single app/action/CLI** | `src/` in root | Self-contained configs | No workspace `packages` |
+| **Library/package** | `src/` in root or `packages/<name>` | Self-contained or extends root base | package exports/types |
 
-> `pnpm-workspace.yaml` may exist in any project type for `allowBuilds` config (pnpm v11+). Check for `packages` field to detect monorepo.
+> `pnpm-workspace.yaml` may exist in any project shape for `allowBuilds` config (pnpm v11+). Check for `packages` field to detect a workspace.
 
 ## Rules
 
 - ALWAYS use `pnpm`
 - Biome handles both formatting and linting — no ESLint or Prettier needed
 - ALWAYS use `.js` extension for config files (e.g. `vite.config.js`, `vitest.config.js`) — never `.ts`, `.mjs`, `.cjs`
+- Keep runtime-specific details in adapters: Node, Bun, browser, GitHub Action, serverless, or framework settings should not leak into reusable packages
+- Prefer explicit `.ts` relative import extensions when TypeScript source is consumed directly by a runtime or bundler
 
 ## Workflow
 
 ### New Project
 
-1. Ask user: project type — `monorepo`, `app`, or `library`
+1. Ask user: project shape and runtime targets — workspace/single/library, then Node/Bun/browser/action/serverless/etc.
 2. Create configs matching checklist below
 3. Run validate step
 
 ### Existing Project
 
-1. Scan project state and determine project type
+1. Scan project state and determine project shape, runtime targets, package manager, scripts, build outputs, and CI
 2. Follow checklist — verify and fix misalignments
 
 ## Checklist
@@ -54,24 +56,68 @@ Quick checks:
 - [ ] `pnpm-workspace.yaml` exists — `strictDepBuilds: true` set
 - [ ] `allowBuilds` used (not `onlyBuiltDependencies`/`ignoredBuiltDependencies`)
 - [ ] No glob patterns in `pnpm-workspace.yaml` packages — explicit paths only
-- [ ] Monorepo: `packages` field lists all workspace packages explicitly
+- [ ] Workspace: `packages` field lists all workspace packages explicitly
 
 Full reference: `references/pnpm.md`
+
+### Project Shape
+
+Quick checks:
+- [ ] Root owns shared toolchain devDeps and aggregate scripts
+- [ ] Workspaces, if present, are explicit in `pnpm-workspace.yaml`
+- [ ] Runtime dependencies live in the app/package that uses them
+- [ ] Cross-workspace dependencies use package names with `workspace:*`
+- [ ] Package `exports` expose clear public/runtime-specific entrypoints
+
+Full reference: `references/project-shape.md`
 
 ### TypeScript
 
 Quick checks:
 - [ ] `typescript` in root `devDependencies` only — never in workspace packages
-- [ ] `tsconfig.json` exists (app/library) or `tsconfig.base.json` at root (monorepo)
+- [ ] `tsconfig.json` exists (single package) or `tsconfig.base.json` at root (workspace)
 - [ ] `strict: true` enabled
 - [ ] `target` and `module` appropriate for runtime (e.g. `ES2022`)
-- [ ] Monorepo: each package has `tsconfig.json` extending base via `"extends"`
-- [ ] Monorepo: root `tsconfig.json` uses `references` to all packages
+- [ ] Workspace: each package has `tsconfig.json` extending base via `"extends"`
+- [ ] Workspace: root `tsconfig.json` uses `references` where project references are useful
 - [ ] Each TypeScript workspace declares `type-check` in its `package.json`: `tsc --noEmit`
 - [ ] Root `package.json` declares `type-check`: `pnpm run -r --parallel --if-present --no-bail type-check`
 - [ ] Specific workspace type-checking is run from the root with `pnpm run --filter <name> type-check`
 
 Full reference: `references/tsconfig.md`
+
+### Runtime Targets
+
+Quick checks:
+- [ ] Each runnable surface declares matching `target`, `lib`, `types`, `include`, and `exclude`
+- [ ] Backend/action/CLI packages do not include DOM globals unless runtime provides them
+- [ ] Browser packages include DOM libs and browser tool types only where needed
+- [ ] Bun packages use Bun runtime commands/types without forcing the whole repo off pnpm
+- [ ] Directly executed `.ts` entrypoints use a runtime-native shebang or documented runtime command
+
+Full reference: `references/runtime-targets.md`
+
+### Scripts
+
+Quick checks:
+- [ ] `type-check`, `check`, `test`, and `bundle` have consistent repo-wide meaning
+- [ ] `check` may write Biome fixes; `check:ci` never writes
+- [ ] Root scripts orchestrate workspaces; workspace scripts validate only that workspace
+- [ ] `build` exists only when the project has runtime/build artifacts
+- [ ] `bundle` is the full shippability gate for local/agent validation
+
+Full reference: `references/scripts.md`
+
+### Build Output
+
+Quick checks:
+- [ ] `tsconfig.json` stays `noEmit: true` for normal validation
+- [ ] Separate build config exists when emitted JS/declarations are required
+- [ ] Runtime-required artifacts are generated by `build`
+- [ ] Checked-in generated artifacts are verified current in CI
+- [ ] Generated files are either ignored or handled with explicit Biome overrides
+
+Full reference: `references/build-output.md`
 
 ### Path Aliases
 
@@ -87,8 +133,8 @@ Full reference: `references/aliases.md`
 ### CLI Scripts
 
 Quick checks:
-- [ ] Executable `.ts` scripts use `#!/usr/bin/env node` (Node >= 24 native type stripping) — not `tsx`/`ts-node`
-- [ ] Relative imports in directly-run `.ts` scripts include explicit `.ts` extensions (Node ESM won't resolve otherwise)
+- [ ] Executable `.ts` scripts use runtime-native shebangs (`node` for Node 24, `bun` for Bun) — not `tsx`/`ts-node`
+- [ ] Relative imports in directly-run `.ts` scripts include explicit `.ts` extensions
 - [ ] `allowImportingTsExtensions: true` set so `tsc` accepts `.ts` specifiers
 - [ ] `erasableSyntaxOnly: true` set so non-erasable syntax (`enum`, runtime `namespace`) is flagged before runtime
 
@@ -107,7 +153,7 @@ Quick checks:
 - [ ] `assist.actions.source.organizeImports: "on"` set
 - [ ] Each workspace intended for Biome declares `check` in its `package.json`: `biome check --write .`
 - [ ] Root `package.json` declares `check`: `pnpm run -r --parallel --if-present --no-bail check`
-- [ ] Monorepo: single root `biome.json`, no per-package configs
+- [ ] Workspace: single root `biome.json` by default; per-package configs only for narrow overrides
 - [ ] Specific workspace formatting/linting is run from the root with `pnpm run --filter <name> check`
 
 Full reference: `references/biome.md`
@@ -123,6 +169,17 @@ Quick checks:
 - [ ] Specific workspace tests are run from the root with `pnpm run --filter <name> test`
 
 Full reference: `references/testing.md`
+
+### CI
+
+Quick checks:
+- [ ] Pull request workflow installs Node 24 and pnpm 11
+- [ ] CI runs non-mutating `check:ci`, then `type-check`, `test`, and `build`/`bundle` as applicable
+- [ ] CI verifies checked-in build output is current when the ecosystem requires committed artifacts
+- [ ] Coverage upload/test reports are configured only when the project uses them
+- [ ] Dependency update config covers npm and GitHub Actions, plus Docker when containers are present
+
+Full reference: `references/ci.md`
 
 ### EditorConfig
 
@@ -149,8 +206,7 @@ Full reference: `references/agent-hooks.md`
 
 Steps:
 - [ ] Run `pnpm install` if `node_modules` missing
-- [ ] Run `pnpm run type-check` — must pass
-- [ ] Run `pnpm run test` if tests are configured — must pass
-- [ ] Run `pnpm exec biome check .` — must pass (covers format + lint; no auto-write)
+- [ ] Run `pnpm run bundle` if present — must pass
+- [ ] Otherwise run `pnpm run type-check`, `pnpm run test` if configured, and `pnpm run check:ci` or `pnpm exec biome check .`
 - [ ] If agent hooks are configured, run one fail and one pass simulation to confirm gating
 - [ ] Fix any errors before completing

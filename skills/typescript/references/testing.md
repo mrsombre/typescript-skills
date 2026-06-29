@@ -43,6 +43,26 @@ export default defineConfig({
 
 Use `.js` only for config files. Do not use `vitest.config.ts`, `.mjs`, or `.cjs`.
 
+Set the test runtime explicitly when it matters:
+
+```js
+import { defineConfig } from 'vitest/config'
+
+export default defineConfig({
+  test: {
+    environment: 'node',
+    globals: true,
+    include: ['src/**/*.{test,spec}.ts'],
+    coverage: {
+      provider: 'v8',
+      reporter: ['text', 'lcov']
+    }
+  }
+})
+```
+
+Use runtime/framework adapters only in the package that needs them. Keep the generic Vitest dependency at the root, but package-specific adapters can live in that package's devDependencies.
+
 ## Scripts
 
 Every workspace with tests declares `test` in its `package.json`:
@@ -62,6 +82,14 @@ The root `package.json` uses `test` as the aggregate command. It runs every decl
 ```json
 "test": "pnpm run -r --parallel --if-present --no-bail test"
 ```
+
+Coverage, when configured, uses a separate script:
+
+```json
+"test:coverage": "pnpm exec vitest run --coverage"
+```
+
+CI/reporting integrations can add reporters such as JUnit without changing the local `test` contract.
 
 ## depcheck
 

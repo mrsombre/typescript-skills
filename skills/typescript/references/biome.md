@@ -4,7 +4,7 @@
 - [Config](#config)
 - [pnpm-workspace.yaml](#pnpm-workspaceyaml)
 - [Scripts](#scripts)
-- [Monorepo Structure](#monorepo-structure)
+- [Workspace Structure](#workspace-structure)
 
 ## Dependencies
 
@@ -83,6 +83,37 @@ Key options:
 - `javascript.formatter` — single quotes, no semicolons, no trailing commas
 - `assist.organizeImports: "on"` — auto-sort imports on `biome check --write`
 - `css.parser.tailwindDirectives: true` — parses Tailwind directives without disabling CSS support
+- `overrides` — use for generated files or test globals when needed; keep exceptions narrow and path-specific
+
+Generated files should not create formatter/linter churn. Disable only the needed Biome features for generated paths:
+
+```json
+{
+  "overrides": [
+    {
+      "includes": ["**/*.gen.ts", "**/routeTree.gen.ts"],
+      "assist": { "enabled": false },
+      "formatter": { "enabled": false },
+      "linter": { "enabled": false }
+    }
+  ]
+}
+```
+
+If tests use globals without adding `vitest/globals` to every file, configure test globals narrowly:
+
+```json
+{
+  "overrides": [
+    {
+      "includes": ["**/*.test.{js,ts}", "**/*.spec.{js,ts}"],
+      "javascript": {
+        "globals": ["describe", "it", "test", "expect", "beforeAll", "afterAll", "beforeEach", "afterEach", "vi"]
+      }
+    }
+  ]
+}
+```
 
 ## pnpm-workspace.yaml
 
@@ -111,7 +142,7 @@ For CI (no writes, fail on issues):
 "check:ci": "pnpm exec biome check ."
 ```
 
-## Monorepo Structure
+## Workspace Structure
 
 Install Biome once at root — all packages use the root `biome.json` via hoisting:
 
@@ -139,4 +170,6 @@ The root `package.json` uses `check` as the aggregate command. It runs every dec
 "check": "pnpm run -r --parallel --if-present --no-bail check"
 ```
 
-No per-package `biome.json` needed — root config applies everywhere. To override rules for specific paths, use the `overrides` field in root `biome.json`.
+No per-package `biome.json` needed by default — root config applies everywhere. To override rules for specific paths, use the `overrides` field in root `biome.json`.
+
+Use a package-level `biome.json` only when a generated subtree or package-specific tool output needs a local override that would be awkward at the root. Keep `root: false` and extend the root config.

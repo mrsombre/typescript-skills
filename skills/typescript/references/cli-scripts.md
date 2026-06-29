@@ -1,6 +1,6 @@
 # CLI Scripts Reference
 
-Executable `.ts` scripts (bin tools, one-off commands) run directly by Node.
+Executable `.ts` scripts (bin tools, one-off commands) run directly by the selected runtime.
 
 - [Native Execution + Shebang](#native-execution--shebang)
 - [Explicit Import Extensions](#explicit-import-extensions)
@@ -14,11 +14,17 @@ Node **>= 24** runs `.ts` files directly via built-in type stripping — no `tsx
 #!/usr/bin/env node
 ```
 
-Prefer this over `#!/usr/bin/env -S pnpm tsx` or `#!/usr/bin/env tsx` — it drops the extra runtime dependency. Make the file executable (`chmod +x`) and expose it via `package.json` `bin`, or run `node script.ts`.
+Bun scripts should use Bun directly:
+
+```ts
+#!/usr/bin/env bun
+```
+
+Prefer runtime-native shebangs over `#!/usr/bin/env -S pnpm tsx`, `#!/usr/bin/env tsx`, or `ts-node` — they drop the extra runtime dependency. Make the file executable (`chmod +x`) and expose it via `package.json` `bin`, or run it through the selected runtime command.
 
 ## Explicit Import Extensions
 
-Node's ESM resolver does **not** guess extensions, and type stripping erases types **without rewriting import paths**. So every relative import reached by a directly-executed `.ts` script must carry the explicit `.ts` extension:
+Type stripping erases types **without rewriting import paths**. Every relative import reached by a directly-executed `.ts` script should carry the explicit `.ts` extension:
 
 ```ts
 // ✅ resolves
@@ -35,5 +41,5 @@ import { createBotConfig } from '../config/bot-config'
 
 ## Constraints
 
-- Type stripping is **erasable-syntax only**: no `enum`, no `namespace` with runtime members, no legacy `experimental` decorators. Set `"erasableSyntaxOnly": true` in `tsconfig.json` to let `tsc` flag non-erasable syntax before Node hits it at runtime.
-- This applies to scripts executed by Node directly. Code that goes through a bundler (Vite, esbuild/wrangler) is resolved by the bundler and does not need explicit extensions.
+- Type stripping is **erasable-syntax only** in runtimes that strip types: no `enum`, no `namespace` with runtime members, no legacy `experimental` decorators. Set `"erasableSyntaxOnly": true` in `tsconfig.json` to let `tsc` flag non-erasable syntax before runtime.
+- This applies to scripts executed directly by Node or Bun. Code that goes through a bundler is resolved by the bundler and may have different extension rules.

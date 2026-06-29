@@ -16,8 +16,8 @@
 
 Relative imports are simpler and tooling-agnostic. Aliases add cost without changing what the code does:
 
-- **Not a runtime feature.** TypeScript does not rewrite import paths on emit — an alias must be re-declared in *every* tool that resolves modules: `tsc`, Vite, Vitest, the bundler (esbuild/wrangler), and any others. Miss one and you get "cannot find module" at build/test/runtime.
-- **Do not cross package boundaries.** An alias is per-`tsconfig`; in a monorepo `@/foo` means a different `src` in each package. Use package imports (`workspace:*`) between packages, relative imports within one.
+- **Not a runtime feature.** TypeScript does not rewrite import paths on emit — an alias must be re-declared in *every* tool that resolves modules: `tsc`, test runner, bundler, runtime adapter, and any others. Miss one and you get "cannot find module" at build/test/runtime.
+- **Do not cross package boundaries.** An alias is per-`tsconfig`; in a workspace `@/foo` can mean a different `src` in each package. Use package imports (`workspace:*`) between packages, relative imports within one.
 - **Break on publish.** A published library ships `@/` paths that external consumers cannot resolve, since TS never rewrites them. Libraries must use relative imports.
 - **Marginal benefit.** The only real win — avoiding `../../../` churn on file moves — does not justify the per-tool config and cross-boundary footguns.
 
