@@ -2,7 +2,7 @@
 
 ## Rules
 
-- pnpm >= 10 — ALWAYS add `"pnpm": ">=10"` to root `package.json` `engines`
+- pnpm >= 11 — ALWAYS add `"pnpm": ">=11"` to root `package.json` `engines`
 - ALWAYS use `allowBuilds` (not legacy `onlyBuiltDependencies`/`ignoredBuiltDependencies`)
 - ALWAYS set `strictDepBuilds: true` in `pnpm-workspace.yaml`
 - NEVER use glob patterns in `pnpm-workspace.yaml` — list each package explicitly
@@ -54,7 +54,7 @@ Shared package for types, utilities, and constants used across apps:
 
 ## Build Approvals
 
-Since pnpm v10, lifecycle scripts from dependencies are blocked by default for supply chain security.
+With the supported pnpm baseline, lifecycle scripts from dependencies are blocked by default for supply chain security.
 
 ### Approve builds
 
@@ -64,11 +64,11 @@ pnpm approve-builds
 
 Interactive prompt to approve/deny each dependency that wants to run build scripts. Results written to `pnpm-workspace.yaml`.
 
-Flag `--global` / `-g` (v10.4.0+) — approve globally installed package dependencies.
+Flag `--global` / `-g` — approve globally installed package dependencies.
 
 ### Configuration in pnpm-workspace.yaml
 
-#### `allowBuilds` (v10.26.0+, recommended)
+#### `allowBuilds` (recommended)
 
 Single map replacing both `onlyBuiltDependencies` and `ignoredBuiltDependencies`:
 
@@ -81,10 +81,10 @@ allowBuilds:
 
 #### Other settings
 
-| Setting | Since | Description |
-|---------|-------|-------------|
-| `strictDepBuilds` | v10.3.0 | `true` = fail install if any unreviewed build scripts exist |
-| `dangerouslyAllowAllBuilds` | v10.9.0 | `true` = skip all checks (not recommended) |
+| Setting | Description |
+|---------|-------------|
+| `strictDepBuilds` | `true` = fail install if any unreviewed build scripts exist |
+| `dangerouslyAllowAllBuilds` | `true` = skip all checks (not recommended) |
 
 ### CI / Non-interactive
 

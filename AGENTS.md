@@ -12,9 +12,11 @@ skills/
    ├─ SKILL.md              # Skill definition (metadata, workflow, checklist)
    └─ references/
       ├─ tsconfig.md         # Baseline tsconfig.json compiler options
+      ├─ aliases.md          # Path aliases policy (avoid; frontend + shadcn exception)
       ├─ biome.md            # Biome config (replaces ESLint + Prettier)
-      ├─ pnpm.md             # pnpm >= 10 rules, workspaces, dependency updates
+      ├─ pnpm.md             # pnpm >= 11 rules, workspaces, dependency updates
       ├─ editorconfig.md     # .editorconfig template
+      ├─ cli-scripts.md      # Executable .ts scripts (Node >= 24 shebang, explicit import extensions)
       └─ agent-hooks.md      # PostToolUse hooks for Claude Code and GitHub Copilot
 ```
 
@@ -31,8 +33,8 @@ Configures the full TypeScript toolchain for new or existing projects.
 
 ### Checklist (evaluated sequentially)
 
-1. **pnpm** — pnpm >= 10, `strictDepBuilds: true`, `allowBuilds` allowlist, no glob patterns in workspace packages
-2. **TypeScript** — `typescript`/`tsx` in root devDeps only, `strict: true`, correct `target`/`module`, monorepo `references`, `type-check` script
+1. **pnpm** — pnpm >= 11, `strictDepBuilds: true`, `allowBuilds` allowlist, no glob patterns in workspace packages
+2. **TypeScript** — `typescript` in root devDeps only, `strict: true`, correct `target`/`module`, monorepo `references`, `type-check` script
 3. **Biome** — `@biomejs/biome` at root, versioned `$schema`, VCS integration, formatter/linter config, `format`/`lint`/`check` scripts
 4. **EditorConfig** — `.editorconfig` at root (UTF-8, LF, 2-space indent, `max_line_length=128`)
 5. **Agent Hooks** — PostToolUse hooks on `.ts`/`.tsx` edits running `biome check --write .` then `tsc --noEmit`

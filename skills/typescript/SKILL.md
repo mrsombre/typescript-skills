@@ -15,7 +15,7 @@ Configure TypeScript toolchain — compiler, linting, formatting, testing — fo
 | **App** | Flat, `src/` in root | Self-contained, no base configs | Single app, no workspace `packages` |
 | **Library** | Flat, `src/` in root | Self-contained, no base configs | Library package, no workspace `packages` |
 
-> `pnpm-workspace.yaml` may exist in any project type for `allowBuilds` config (pnpm v10+). Check for `packages` field to detect monorepo.
+> `pnpm-workspace.yaml` may exist in any project type for `allowBuilds` config (pnpm v11+). Check for `packages` field to detect monorepo.
 
 ## Rules
 
@@ -50,7 +50,7 @@ For each section:
 ### pnpm
 
 Quick checks:
-- [ ] `pnpm` >= 10 — `"pnpm": ">=10"` in root `package.json` `engines`
+- [ ] `pnpm` >= 11 — `"pnpm": ">=11"` in root `package.json` `engines`
 - [ ] `pnpm-workspace.yaml` exists — `strictDepBuilds: true` set
 - [ ] `allowBuilds` used (not `onlyBuiltDependencies`/`ignoredBuiltDependencies`)
 - [ ] No glob patterns in `pnpm-workspace.yaml` packages — explicit paths only
@@ -61,7 +61,7 @@ Full reference: `references/pnpm.md`
 ### TypeScript
 
 Quick checks:
-- [ ] `typescript` and `tsx` in root `devDependencies` only — never in workspace packages
+- [ ] `typescript` in root `devDependencies` only — never in workspace packages
 - [ ] `tsconfig.json` exists (app/library) or `tsconfig.base.json` at root (monorepo)
 - [ ] `strict: true` enabled
 - [ ] `target` and `module` appropriate for runtime (e.g. `ES2022`)
@@ -72,6 +72,27 @@ Quick checks:
 - [ ] Specific workspace type-checking is run from the root with `pnpm run --filter <name> type-check`
 
 Full reference: `references/tsconfig.md`
+
+### Path Aliases
+
+Quick checks:
+- [ ] No path aliases by default — relative imports (`./`, `../`) in backend, libraries, and frontend app code
+- [ ] No `baseUrl` in any `tsconfig.json` (deprecated in TS6, removed in TS7)
+- [ ] Exception: a frontend using shadcn/ui may keep `@/* → ./src/*` — only for shadcn-generated components
+- [ ] Frontend alias (if present) declared in `tsconfig.json` `paths` AND resolved via `vite-tsconfig-paths` in `vite.config.js` + `vitest.config.js`
+- [ ] Shared/published packages never use app aliases — use package imports (`workspace:*`)
+
+Full reference: `references/aliases.md`
+
+### CLI Scripts
+
+Quick checks:
+- [ ] Executable `.ts` scripts use `#!/usr/bin/env node` (Node >= 24 native type stripping) — not `tsx`/`ts-node`
+- [ ] Relative imports in directly-run `.ts` scripts include explicit `.ts` extensions (Node ESM won't resolve otherwise)
+- [ ] `allowImportingTsExtensions: true` set so `tsc` accepts `.ts` specifiers
+- [ ] `erasableSyntaxOnly: true` set so non-erasable syntax (`enum`, runtime `namespace`) is flagged before runtime
+
+Full reference: `references/cli-scripts.md`
 
 ### Biome
 

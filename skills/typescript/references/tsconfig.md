@@ -40,8 +40,7 @@
 - Frontend: `"target": "ES2022"`, `"lib": ["ES2022", "DOM", "DOM.Iterable"]`, `"types": ["vite/client"]`
 - Tests: add `"vitest/globals"` to `types`
 - JSX: set `"jsx": "react-jsx"` only when TSX files exist
-- App alias: `"baseUrl": "."`, `"paths": { "@/*": ["./src/*"] }`
-- Shared libraries: avoid app aliases; use package imports
+- Path aliases: avoid by default — use relative imports. Frontend + shadcn/ui is the only exception (`"paths": { "@/*": ["./src/*"] }`, no `baseUrl`). See `references/aliases.md`
 
 ## Scripts
 
