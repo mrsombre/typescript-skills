@@ -57,6 +57,7 @@ Quick checks:
 - [ ] `pnpm-workspace.yaml` exists — `strictDepBuilds: true` set
 - [ ] `pnpm-workspace.yaml` sets `minimumReleaseAge: 10080`
 - [ ] `allowBuilds` used (not `onlyBuiltDependencies`/`ignoredBuiltDependencies`)
+- [ ] `catalog` used for dependency versions shared by multiple workspaces but not needed repo-wide
 - [ ] No glob patterns in `pnpm-workspace.yaml` packages — explicit paths only
 - [ ] Workspace: `packages` field lists all workspace packages explicitly
 
@@ -69,6 +70,7 @@ Quick checks:
 - [ ] Any `minimumReleaseAgeExclude` entries are exact, narrow package entries
 - [ ] Root `package.json` has `clean` script for dependency/build artifact resets
 - [ ] Clean dependency reinstall uses `pnpm clean` then `pnpm install`
+- [ ] Catalog entries centralize versions for shared application-dependent packages; root `package.json` keeps only truly shared toolchain packages
 - [ ] `.github/dependabot.yml` tracks npm updates with monthly schedule, 7-day default cooldown, 30-day major cooldown, all dependency types, grouped updates, and `TECH Dependabot [js] ` commit prefix
 - [ ] Major dependency updates are reviewed separately from compatible minor/patch updates
 
@@ -117,6 +119,8 @@ Quick checks:
 - [ ] `type-check`, `check`, `test`, and `bundle` have consistent repo-wide meaning
 - [ ] `check` may write Biome fixes; `check:ci` never writes
 - [ ] Root scripts orchestrate workspaces; workspace scripts validate only that workspace
+- [ ] Root workspace scripts use `pnpm --reporter=append-only run -r --parallel --if-present --no-bail <script>` for `check`, `test`, and `type-check`
+- [ ] Common workspace scripts are present when applicable: `check`: `biome check --write .`, `test`: `vitest run`, `type-check`: `tsc --noEmit`
 - [ ] `build` exists only when the project has runtime/build artifacts
 - [ ] `bundle` is the full shippability gate for local/agent validation
 

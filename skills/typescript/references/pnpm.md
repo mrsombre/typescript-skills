@@ -6,6 +6,7 @@
 - ALWAYS use `allowBuilds` (not legacy `onlyBuiltDependencies`/`ignoredBuiltDependencies`)
 - ALWAYS set `strictDepBuilds: true` in `pnpm-workspace.yaml`
 - ALWAYS set `minimumReleaseAge: 10080` in `pnpm-workspace.yaml`
+- Use pnpm catalogs for dependency versions shared by multiple workspaces but not needed repo-wide
 - NEVER use glob patterns in `pnpm-workspace.yaml` — list each package explicitly
 - pnpm is the repository package manager even when a runtime command uses Node, Bun, a browser bundler, or a serverless platform
 
@@ -43,6 +44,9 @@ strictDepBuilds: true
 # lockfile entries, so installs fail until currently-locked deps age past the cutoff.
 minimumReleaseAge: 10080
 
+catalog:
+  drizzle-orm: ^0.45.2
+
 allowBuilds:
   '@biomejs/biome': true
   '@swc/core': true
@@ -53,6 +57,18 @@ allowBuilds:
 Each package listed explicitly — no wildcards. Add more entries as packages are created.
 
 Only allow packages that are actually in the dependency graph. Common build-script packages include `@biomejs/biome`, `@swc/core`, `esbuild`, `sharp`, `unrs-resolver`, and `better-sqlite3`, but the allowlist is project-specific.
+
+Catalog entries centralize version ranges for dependencies used by multiple workspaces but not truly needed everywhere:
+
+```json
+{
+  "dependencies": {
+    "drizzle-orm": "catalog:"
+  }
+}
+```
+
+Keep repo-wide toolchain packages such as `@biomejs/biome`, `@types/node`, `typescript`, and `vitest` in the root `package.json`. Use catalogs for application-dependent packages shared by several workspaces.
 
 ### packages/shared
 

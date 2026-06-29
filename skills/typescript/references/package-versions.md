@@ -9,6 +9,7 @@ Manage dependency versions with pnpm, a release-age delay, deterministic clean i
 - ALWAYS keep `minimumReleaseAge` in the same `pnpm-workspace.yaml` as `strictDepBuilds` and `allowBuilds`.
 - Use Dependabot for routine dependency update PRs.
 - Use `pnpm clean` when a dependency install must be reset from a clean state.
+- Use pnpm catalogs for package versions shared by multiple workspaces but not truly needed everywhere.
 - Do not accept major updates silently. Review major changes separately.
 
 ## Supply Chain Delay
@@ -55,6 +56,51 @@ minimumReleaseAgeExclude:
 ```
 
 Use exact package entries. Do not add broad patterns.
+
+## Catalogs
+
+Use pnpm catalogs to keep one version range for dependencies shared across multiple workspaces.
+
+Define catalog versions in `pnpm-workspace.yaml`:
+
+```yaml
+catalog:
+  drizzle-orm: ^0.45.2
+```
+
+Reference the catalog entry from workspace `package.json` files:
+
+```json
+{
+  "dependencies": {
+    "drizzle-orm": "catalog:"
+  }
+}
+```
+
+This keeps the same `drizzle-orm` version range across workspaces without forcing it into every package.
+
+Use the root `package.json` for truly shared repo-wide toolchain packages that every workspace relies on through root scripts:
+
+```json
+{
+  "devDependencies": {
+    "@biomejs/biome": "^2.0.0",
+    "@types/node": "^24.0.0",
+    "typescript": "^5.0.0",
+    "vitest": "^3.0.0"
+  }
+}
+```
+
+Use catalogs for packages that are shared between several workspaces but remain application-dependent:
+
+- Database clients and ORMs used by multiple backend apps.
+- Framework/runtime adapters used by several apps but not by libraries.
+- SDKs or API clients used by more than one workspace.
+- UI/runtime packages shared by frontend apps but not required by backend or tooling packages.
+
+Do not move dependencies into the root `package.json` only to align versions. If a dependency is not truly repo-wide tooling, keep it declared in the workspace that uses it and centralize only its version range through `catalog:`.
 
 ## Clean Installs
 

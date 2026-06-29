@@ -30,10 +30,10 @@ Root scripts orchestrate the whole repo. In workspaces, use recursive/filter com
 {
   "scripts": {
     "bundle": "pnpm run type-check && pnpm run check && pnpm run test && pnpm run build",
-    "check": "pnpm run -r --parallel --if-present --no-bail check",
+    "check": "pnpm --reporter=append-only run -r --parallel --if-present --no-bail check",
     "check:ci": "pnpm exec biome check .",
-    "test": "pnpm run -r --parallel --if-present --no-bail test",
-    "type-check": "pnpm run -r --parallel --if-present --no-bail type-check"
+    "test": "pnpm --reporter=append-only run -r --parallel --if-present --no-bail test",
+    "type-check": "pnpm --reporter=append-only run -r --parallel --if-present --no-bail type-check"
   }
 }
 ```
@@ -54,7 +54,7 @@ For single-package projects:
 
 ## Workspace Scripts
 
-Each workspace declares only the scripts that apply to that workspace:
+Each workspace declares only the scripts that apply to that workspace. The common workspace scripts are:
 
 ```json
 {
@@ -66,7 +66,7 @@ Each workspace declares only the scripts that apply to that workspace:
 }
 ```
 
-Use `pnpm exec` when the script needs clarity or the project already standardizes on it:
+Use these exact commands for normal workspaces. Use `pnpm exec` only when the script needs clarity or the project already standardizes on it:
 
 ```json
 {
