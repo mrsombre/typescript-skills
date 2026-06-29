@@ -82,11 +82,13 @@ Note the list. It is needed for package sorting later.
 ### Check outdated
 
 ```bash
-pnpm outdated --compatible
 pnpm outdated -r --compatible
+pnpm outdated -r
 ```
 
-The compatible view lists semver-safe updates. Capture the full output because the `Latest` column has target versions.
+Use `pnpm outdated -r --compatible` to check dependencies ready for compatible updates across all workspaces. Use `pnpm outdated -r` to see all available updates, including majors that need separate review.
+
+Capture the full output because the `Latest` column has target versions.
 
 If nothing is outdated, report that and stop.
 
@@ -95,11 +97,12 @@ If nothing is outdated, report that and stop.
 Use `npm-check-updates` to update `package.json` ranges:
 
 ```bash
+pnpx npm-check-updates --workspaces --root -u --target semver
 pnpx npm-check-updates -u --target minor
 pnpx npm-check-updates -u --target patch
 ```
 
-Preferred default: `--target minor`. Review major updates separately.
+Preferred default for workspaces: `--workspaces --root -u --target semver`, which updates all workspace and root dependency ranges within their existing semver ranges. Review major updates separately.
 
 When editing manually:
 
